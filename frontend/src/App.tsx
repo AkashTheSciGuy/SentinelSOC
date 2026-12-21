@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+type Alert = {id:number; title:string; severity:string; host:string; username:string; ip:string; timestamp:string; status:string}
+type Evidence = {id:number; source:string; line_no:number; raw:string}
+async function get<T>(url:string):Promise<T>{const response=await fetch(url);if(!response.ok)throw new Error(`Request failed: ${response.status}`);return response.json() as Promise<T>}
+export default function App(){
+ const [alerts,setAlerts]=useState<Alert[]>([]),[count,setCount]=useState(0),[error,setError]=useState(''),[loading,setLoading]=useState(true),[evidence,setEvidence]=useState<Evidence[]>([]),[selected,setSelected]=useState<number|null>(null)
+ useEffect(()=>{Promise.all([get<Alert[]>('/api/alerts'),get<{events:number}>('/api/health')]).then(([a,h])=>{setAlerts(a);setCount(h.events)}).catch(e=>setError(String(e))).finally(()=>setLoading(false))},[])
+ useEffect(()=>{if(selected===null)return;let active=true;get<Evidence[]>(`/api/alerts/${selected}/evidence`).then(e=>{if(active)setEvidence(e)}).catch(e=>{if(active)setError(String(e))});return()=>{active=false}},[selected])
+ return <main><header><h1>SentinelSOC</h1><p>Local security operations · Alert queue</p></header><section className="stats"><article>Events ingested<strong>{count.toLocaleString()}</strong></article><article>Alerts<strong>{alerts.length}</strong></article></section>{error&&<p role="alert">{error}</p>}<h2>Detected alerts</h2>{loading?<p>Loading…</p>:alerts.length===0?<p>No alerts found.</p>:<div className="table"><table><thead><tr><th>Alert</th><th>Severity</th><th>Host / User</th><th>Source IP</th><th>Status</th></tr></thead><tbody>{alerts.map(a=><tr key={a.id}><td><button onClick={()=>{if(selected!==a.id){setEvidence([]);setSelected(a.id)}}}>{a.title}</button><small>{a.timestamp}</small></td><td>{a.severity}</td><td>{a.host} / {a.username}</td><td>{a.ip}</td><td>{a.status}</td></tr>)}</tbody></table></div>}{selected!==null&&<section><h2>Evidence · Alert {selected}</h2>{evidence.length===0?<p>Loading evidence…</p>:evidence.map(e=><article key={e.id}><small>{e.source} · record {e.line_no}</small><pre>{e.raw}</pre></article>)}</section>}</main>
+}

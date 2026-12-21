@@ -1,0 +1,5 @@
+id: brute_force_success
+title: Repeated failed logins followed by success
+severity: high
+threshold: 5
+window_seconds: 300
