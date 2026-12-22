@@ -11,6 +11,6 @@ def test_sample_pipeline(tmp_path):
     with connect(tmp_path/'test.db') as db:
         ingest(db,tmp_path);detect(db)
         ingest(db,tmp_path);detect(db)
-        for table,count in [('events',20000),('alerts',2),('cases',2),('alert_evidence',12)]:
+        for table,count in [('events',20000),('alerts',4),('cases',4),('alert_evidence',14)]:
             assert db.execute(f'SELECT count(*) FROM {table}').fetchone()[0]==count
         assert {r[0] for r in db.execute('SELECT e.host FROM alerts a JOIN events e ON e.id=a.event_id')}=={'linux-office','win-office'}

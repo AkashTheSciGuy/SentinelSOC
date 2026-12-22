@@ -56,3 +56,12 @@ def detect(db):
             db.executemany('INSERT OR IGNORE INTO alert_evidence VALUES(?,?)',[(aid,eid) for _,eid in queue]+[(aid,event['id'])])
             db.execute('INSERT OR IGNORE INTO cases(alert_id) VALUES(?)',(aid,))
         queue.clear()
+    for e in db.execute("SELECT * FROM events WHERE kind IN ('group_member_added','process_created')"):
+        data=json.loads(e['raw']).get('EventData',{})
+        if e['kind']=='group_member_added' and data.get('TargetSid')=='S-1-5-32-544': rule_id,title='admin_group_added','New administrator group member'
+        elif e['kind']=='process_created' and 'powershell' in data.get('NewProcessName','').lower() and '-encodedcommand' in data.get('CommandLine','').lower(): rule_id,title='encoded_powershell','Suspicious encoded PowerShell'
+        else: continue
+        db.execute('INSERT OR IGNORE INTO alerts(rule_id,event_id,severity,title) VALUES(?,?,?,?)',(rule_id,e['id'],'high',title))
+        aid=db.execute('SELECT id FROM alerts WHERE rule_id=? AND event_id=?',(rule_id,e['id'])).fetchone()[0]
+        db.execute('INSERT OR IGNORE INTO alert_evidence VALUES(?,?)',(aid,e['id']))
+        db.execute('INSERT OR IGNORE INTO cases(alert_id) VALUES(?)',(aid,))

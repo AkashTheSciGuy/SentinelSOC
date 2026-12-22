@@ -17,3 +17,16 @@ def evidence(alert_id:int):
     with connect() as db:
         if not db.execute('SELECT 1 FROM alerts WHERE id=?',(alert_id,)).fetchone(): raise HTTPException(404,'Alert not found')
         return [dict(r) for r in db.execute('SELECT e.*,s.name AS source FROM alert_evidence ae JOIN events e ON e.id=ae.event_id JOIN sources s ON s.id=e.source_id WHERE ae.alert_id=? ORDER BY e.timestamp',(alert_id,))]
+
+from .agent import investigate
+import json
+
+@app.post('/api/alerts/{alert_id}/triage')
+def triage(alert_id:int):
+    try: return investigate(alert_id)
+    except LookupError: raise HTTPException(404,'Alert not found')
+
+@app.get('/api/alerts/{alert_id}/runs')
+def runs(alert_id:int):
+    with connect() as db:
+        return [dict(r,trace=json.loads(r['trace'])) for r in db.execute('SELECT r.* FROM agent_runs r JOIN cases c ON c.id=r.case_id WHERE c.alert_id=? ORDER BY r.id DESC',(alert_id,))]
