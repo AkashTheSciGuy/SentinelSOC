@@ -1,5 +1,3 @@
-
-
 \# Changelog
 
 
@@ -105,4 +103,25 @@ All notable SentinelSOC changes are documented here.
 \- Native frontend uses a development server.
 
 
+## \[1.0.1] - 2026-12-25
+
+
+
+\### Changed
+
+\- Redesigned the frontend using warm charcoal, bone and ochre.
+
+\- Introduced locally bundled Newsreader, Inter and IBM Plex Mono fonts.
+
+\- Refined dashboard, authentication and investigation interfaces.
+
+\- Preserved existing application functionality and API integrations.
+
+
+
+\### Maintenance
+
+\- Excluded local demonstration recordings from version control.
+
+\- Published the source code and development history to GitHub.
 
