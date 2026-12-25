@@ -7,7 +7,8 @@ services:
       dockerfile: backend/Dockerfile
     restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        format: raw
     environment:
       SENTINEL_DATABASE_PATH: /app/data/sentinel.db
       SENTINEL_OLLAMA_URL: http://ollama:11434
