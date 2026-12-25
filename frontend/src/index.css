@@ -1,1 +1,20 @@
-*{box-sizing:border-box}body{margin:0;background:#101722;color:#e4eaf3;font:15px system-ui,sans-serif}button{font:inherit} 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b111c;
+  color: #e2e8f0;
+  font: 14px system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select {
+  font-family: inherit;
+}
+
+::selection {
+  background: #38bdf8;
+  color: #081321;
+}

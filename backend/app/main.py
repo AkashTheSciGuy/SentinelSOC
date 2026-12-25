@@ -1,12 +1,60 @@
+
 from fastapi import FastAPI, HTTPException
 from .database import connect
 app = FastAPI(title='SentinelSOC')
 
-@app.get('/api/health')
+@app.get("/api/health")
 def health():
-    with connect() as db:
-        return {'status':'ok','events':db.execute('SELECT count(*) FROM events').fetchone()[0]}
+    import httpx
+    from .agent import MODEL, URL
 
+    with connect() as db:
+        events = db.execute(
+            "SELECT COUNT(*) FROM events"
+        ).fetchone()[0]
+
+        sources = db.execute(
+            "SELECT COUNT(*) FROM sources"
+        ).fetchone()[0]
+
+        latest_event = db.execute(
+            "SELECT MAX(timestamp) FROM events"
+        ).fetchone()[0]
+
+    runtime_status = "offline"
+    model_available = False
+
+    try:
+        with httpx.Client(
+            timeout=3.0,
+            trust_env=False,
+        ) as client:
+            response = client.get(
+                URL.rsplit("/", 1)[0] + "/tags"
+            )
+            response.raise_for_status()
+
+            models = response.json().get("models", [])
+            runtime_status = "online"
+
+            model_available = any(
+                item.get("name") == MODEL
+                for item in models
+            )
+
+    except (httpx.HTTPError, ValueError):
+        pass
+
+    return {
+        "status": "ok",
+        "database": "online",
+        "events": events,
+        "sources": sources,
+        "latest_event": latest_event,
+        "model": MODEL,
+        "runtime_status": runtime_status,
+        "model_available": model_available,
+    }
 @app.get('/api/alerts')
 def alerts():
     with connect() as db:
@@ -30,3 +78,11 @@ def triage(alert_id:int):
 def runs(alert_id:int):
     with connect() as db:
         return [dict(r,trace=json.loads(r['trace'])) for r in db.execute('SELECT r.* FROM agent_runs r JOIN cases c ON c.id=r.case_id WHERE c.alert_id=? ORDER BY r.id DESC',(alert_id,))]
+
+from .api.cases import router as cases_router
+
+app.include_router(cases_router)
+
+from .api.reports import router as reports_router
+
+app.include_router(reports_router)
