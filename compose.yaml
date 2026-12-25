@@ -1,0 +1,47 @@
+name: sentinelsoc
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SENTINEL_DATABASE_PATH: /app/data/sentinel.db
+      SENTINEL_OLLAMA_URL: http://ollama:11434
+    volumes:
+      - sentinel-data:/app/data
+    depends_on:
+      - ollama
+    networks:
+      - sentinel-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+    networks:
+      - sentinel-network
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - sentinel-network
+
+volumes:
+  sentinel-data:
+  ollama-data:
+
+networks:
+  sentinel-network:
+    driver: bridge
