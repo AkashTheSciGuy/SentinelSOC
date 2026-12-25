@@ -1,8 +1,12 @@
 
+
 import json
 from contextlib import contextmanager
 
 import pytest
+
+from app import auth
+
 from fastapi.testclient import TestClient
 
 from app.database import connect
@@ -81,8 +85,29 @@ def client(tmp_path, monkeypatch):
             VALUES (1, 'test-model', 'triaged', ?, 100, 500)
         """, (trace,))
 
-    with TestClient(app) as test_client:
-        yield test_client
+    monkeypatch.setattr(
+        auth.settings,
+        "session_secret",
+        "test-only-secret-not-for-production-123456789",
+    )
+
+    token = auth.create_session("Test Analyst")
+
+    try:
+        with TestClient(app) as test_client:
+            test_client.cookies.set(
+                auth.COOKIE_NAME,
+                token,
+            )
+
+            yield test_client
+
+    finally:
+        with auth.sessions_lock:
+            auth.sessions.pop(
+                auth.token_digest(token),
+                None,
+            )
 
 
 def test_list_cases(client):

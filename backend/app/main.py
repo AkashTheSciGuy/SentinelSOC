@@ -86,3 +86,64 @@ app.include_router(cases_router)
 from .api.reports import router as reports_router
 
 app.include_router(reports_router)
+
+
+from .auth import router as auth_router
+
+app.include_router(auth_router)
+
+
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from .auth import get_current_user
+
+
+PUBLIC_API_PATHS = {
+    "/api/auth/login",
+    "/api/auth/logout",
+}
+
+
+@app.middleware("http")
+async def protect_api(request: Request, call_next):
+    path = request.url.path
+
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        origin = request.headers.get("origin")
+
+        allowed_origins = {
+            "http://127.0.0.1:8000",
+            "http://localhost:8000",
+            "http://127.0.0.1:5173",
+            "http://localhost:5173",
+        }
+
+        if origin and origin not in allowed_origins:
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Origin not allowed"},
+            )
+
+    if path.startswith("/api/") and path not in PUBLIC_API_PATHS:
+        username = get_current_user(request)
+
+        if username is None:
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Authentication required"},
+                headers={"Cache-Control": "no-store"},
+            )
+
+        request.state.analyst = username
+
+    response = await call_next(request)
+
+    if path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response

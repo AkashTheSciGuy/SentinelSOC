@@ -1,4 +1,4 @@
-
+import AuthGate from './AuthGate'
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -120,6 +120,14 @@ function Badge({ value }: { value: string | null }) {
 }
 
 export default function App() {
+  return (
+    <AuthGate>
+      {username => <Dashboard username={username} />}
+    </AuthGate>
+  )
+}
+
+function Dashboard({ username }: { username: string }) {
   const [tab, setTab] = useState<Tab>('queue')
   const [detailTab, setDetailTab] = useState<DetailTab>('overview')
   const [cases, setCases] = useState<Case[]>([])
@@ -133,7 +141,7 @@ export default function App() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
 
-  const [analyst, setAnalyst] = useState('Analyst')
+  const analyst = username
   const [assignee, setAssignee] = useState('')
   const [comment, setComment] = useState('')
   const [reason, setReason] = useState('')
@@ -474,11 +482,9 @@ export default function App() {
                       <fieldset disabled={busy}>
                         <legend>Analyst Workspace</legend>
 
-                        <label>Analyst name
-                          <input value={analyst}
-                            onChange={e => setAnalyst(e.target.value)} />
-                        </label>
-
+			<label>Authenticated analyst
+			  <input value={analyst} readOnly />
+			</label>
                         <div className="form-row">
                           <label>Assign case
                             <input value={assignee}
@@ -744,7 +750,7 @@ export default function App() {
               <article className="subpanel">
                 <h3>Deployment</h3>
                 <p>Local security operations</p>
-                <small>Analyst authentication pending Day 4.</small>
+                <small>Authenticated analyst access enabled.</small>
               </article>
             </div>
           </section>

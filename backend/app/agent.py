@@ -10,12 +10,14 @@ import httpx
 from .database import connect
 
 
-MODEL = "qwen2.5:3b"
-URL = "http://127.0.0.1:11434/api/chat"
+from .settings import settings
 
-MAX_TOOL_CALLS = 6
-MAX_MODEL_TURNS = 7
-MAX_DURATION = 120
+MODEL = settings.ollama_model
+URL = f"{settings.ollama_url}/api/chat"
+
+MAX_TOOL_CALLS = settings.max_tool_calls
+MAX_MODEL_TURNS = settings.max_model_turns
+MAX_DURATION = settings.max_duration
 
 TOOL_DESCRIPTIONS = {
     "log_search": "Find nearby events and exact alert evidence",

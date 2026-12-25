@@ -2,7 +2,7 @@
 import json
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, ConfigDict
 
 from ..database import connect
@@ -175,7 +175,7 @@ def case_detail(case_id: int):
 
 
 @router.post("/{case_id}/assign")
-def assign_case(case_id: int, body: Assignment):
+def assign_case(case_id: int, body: Assignment, request: Request):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         case = require_case(db, case_id, writable=True)
@@ -188,7 +188,7 @@ def assign_case(case_id: int, body: Assignment):
         history(
             db,
             case_id,
-            body.analyst,
+            request.state.analyst,
             "assigned",
             {
                 "previous": case["assigned_to"],
@@ -200,7 +200,7 @@ def assign_case(case_id: int, body: Assignment):
 
 
 @router.post("/{case_id}/comments", status_code=201)
-def add_comment(case_id: int, body: Comment):
+def add_comment(case_id: int, body: Comment, request: Request):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         require_case(db, case_id, writable=True)
@@ -212,13 +212,13 @@ def add_comment(case_id: int, body: Comment):
             )
             VALUES (?, ?, ?)
             """,
-            (case_id, body.analyst, body.comment),
+            (case_id, request.state.analyst, body.comment),
         ).lastrowid
 
         history(
             db,
             case_id,
-            body.analyst,
+            request.state.analyst,
             "comment_added",
             {"comment_id": comment_id},
         )
@@ -230,7 +230,7 @@ def add_comment(case_id: int, body: Comment):
 
 
 @router.post("/{case_id}/review")
-def review_case(case_id: int, body: Review):
+def review_case(case_id: int, body: Review, request: Request):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         case = require_case(db, case_id, writable=True)
@@ -310,7 +310,7 @@ def review_case(case_id: int, body: Review):
             (
                 case_id,
                 run["id"] if run and ai_verdict else None,
-                body.analyst,
+                request.state.analyst,
                 body.action,
                 ai_verdict,
                 verdict,
@@ -326,7 +326,7 @@ def review_case(case_id: int, body: Review):
         history(
             db,
             case_id,
-            body.analyst,
+            request.state.analyst,
             "reviewed",
             {
                 "review_id": review_id,
@@ -345,7 +345,7 @@ def review_case(case_id: int, body: Review):
 
 
 @router.post("/{case_id}/close")
-def close_case(case_id: int, body: Closure):
+def close_case(case_id: int, body: Closure, request: Request):
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         case = require_case(db, case_id, writable=True)
@@ -368,7 +368,7 @@ def close_case(case_id: int, body: Closure):
         history(
             db,
             case_id,
-            body.analyst,
+            request.state.analyst,
             "closed",
             {"reason": body.reason},
         )

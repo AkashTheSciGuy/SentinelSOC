@@ -3,8 +3,9 @@ import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
 
-ROOT = Path(__file__).resolve().parents[2]
-DB = ROOT / "data" / "sentinel.db"
+from .settings import ROOT, settings
+
+DB = settings.database_path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sources (
