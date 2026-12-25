@@ -1,0 +1,45 @@
+============================================================
+SENTINELSOC EVALUATION
+============================================================
+Total ingested events: 20000
+Expected incidents:    4
+Detected alerts:       4
+Total cases:           4
+Investigation runs:    8
+
+DETECTION RESULTS
+Alert 1 | linux-office | TP
+Alert 2 | win-office | TP
+Alert 3 | win-office | TP
+Alert 4 | win-office | TP
+
+DETECTION METRICS
+True positives:  4
+False positives: 0
+False negatives: 0
+Precision:       100.00%
+Recall:          100.00%
+F1-score:        100.00%
+
+AI TRIAGE RESULTS
+Case 1 | Verdict: suspicious | Confidence: 0.85
+Case 2 | Verdict: suspicious | Confidence: 0.85
+Case 3 | Verdict: suspicious | Confidence: 0.75
+Case 4 | Verdict: suspicious | Confidence: 0.75
+Correct suspicious verdicts: 4/4
+Positive-case success rate: 100.00%
+
+AGENT PERFORMANCE
+Successful runs: 5
+Other runs:      3
+Mean latency:   7.44 seconds
+Median latency: 8.02 seconds
+Max latency:    10.81 seconds
+Mean tokens:    2517
+
+LIMITATIONS
+Synthetic dataset with four planted incidents.
+Detection matching uses host and event timestamp.
+AI evaluation contains positive cases only.
+Generalization to real-world threats is not established.
+============================================================
