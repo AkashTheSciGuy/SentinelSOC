@@ -1,20 +1,31 @@
-* {
-  box-sizing: border-box;
+@import '@fontsource/newsreader/300.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+:root {
+  color-scheme: dark;
+  --paper: #ede8df;
+  --ink: #1f1d1a;
+  --accent: #c08a2e;
+  --surface: #2a2723;
+  --muted: #b0a79d;
+  --line: rgba(237,232,223,.15);
+  --radius: 8px;
+  --display: 'Newsreader', Georgia, serif;
+  --body: 'Inter', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+  --danger: #efaaa0;
+  --success: #a8c4a0;
+  --warning: #e2b66d;
+  font: 400 14px/1.6 var(--body);
+  background: var(--ink);
+  color: var(--paper);
 }
-
-body {
-  margin: 0;
-  background: #0b111c;
-  color: #e2e8f0;
-  font: 14px system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-button, input, textarea, select {
-  font-family: inherit;
-}
-
-::selection {
-  background: #38bdf8;
-  color: #081321;
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; }
+::selection { background: var(--accent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--warning); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
