@@ -12,6 +12,9 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt
 COPY backend/app /app/backend/app
 COPY scripts /app/scripts
 
+COPY rules /app/rules
+COPY config /app/config
+
 RUN mkdir -p /app/data
 
 WORKDIR /app/backend
